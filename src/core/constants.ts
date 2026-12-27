@@ -27,6 +27,9 @@ export const ENV = {
   delivery: "AGENT_BRIDGE_DELIVERY",
   claudeBin: "AGENT_BRIDGE_CLAUDE_BIN",
   codexBin: "AGENT_BRIDGE_CODEX_BIN",
+  /** Set by a launcher that runs `codex resume <id>`: the thread id and project folder Codex reports only on its first turn. */
+  codexThread: "AGENT_BRIDGE_CODEX_THREAD",
+  codexCwd: "AGENT_BRIDGE_CODEX_CWD",
   opencodeBin: "AGENT_BRIDGE_OPENCODE_BIN",
   museBin: "AGENT_BRIDGE_MUSE_BIN",
   dashboard: "AGENT_BRIDGE_DASHBOARD",

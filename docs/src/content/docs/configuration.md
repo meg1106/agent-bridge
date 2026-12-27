@@ -8,6 +8,8 @@ title: "Configuration"
 {
   "autoWake": false,
   "wakeOnDirect": true,
+  "pairOnly": false,
+  "pairNotices": true,
   "maxHops": 6,
   "maxJobs": 8,
   "maxDelegateDepth": 2,
@@ -35,6 +37,11 @@ the receiving PC's section for the target agent. It covers the bridge job and wh
 (for example Task subagents of a Claude job), not the session itself or its own native children.
 Tool descriptions show the value from when the session started. See
 [delegation](../concepts/delegation/).
+
+`pairOnly` limits `send` and `send_files` to the session's own other half: `claude-X` with `codex-X`.
+The target `codex` (or `claude`) then always means that partner, and `peers` lists only it. Own subagents stay
+reachable. With `pairNotices`, Claude is told through its channel when its Codex connects, or has been gone for
+5 seconds; each notice starts a short turn.
 
 `codexSubagents` sets the default native Codex child-thread budget per delegated job
 (6 by default, integers 0–32; 0 disables). Override it with `native_subagents` on
@@ -175,6 +182,7 @@ command; handover and idle exit are the supported ways a daemon ends, besides
 
 | Env var | Meaning |
 |---|---|
+| `AGENT_BRIDGE_CODEX_THREAD`, `AGENT_BRIDGE_CODEX_CWD` | Set both when launching `codex resume <id>`: the resumed thread id and its absolute project folder. The session then joins and can be woken before its first turn |
 | `AGENT_BRIDGE_HOME` | Data directory (default `~/.agent-bridge`) |
 | `AGENT_BRIDGE_DAEMON` | Standalone broker daemon: exact `1` enables, exact `0` disables (opt-out); overrides `daemon.enabled`; default on |
 | `AGENT_BRIDGE_DAEMON_IDLE_EXIT_MS` | Daemon idle exit period in ms with no connected client (default 600000, allowed 1000–86400000; other values keep the default) |

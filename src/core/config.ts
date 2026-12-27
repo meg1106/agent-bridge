@@ -55,6 +55,10 @@ export interface BridgeConfig {
   autoWake: boolean;
   /** Claude: a message addressed to this session wakes it without general auto-wake. */
   wakeOnDirect: boolean;
+  /** Sessions only reach their own other half: claude-X with codex-X (see mcp/pair.ts). */
+  pairOnly: boolean;
+  /** With pairOnly, tell Claude through its channel when its Codex connects or disconnects. */
+  pairNotices: boolean;
   maxHops: number;
   /** Background subagents running at once per session. */
   maxJobs: number;
@@ -129,6 +133,8 @@ export const DEFAULT_CONFIG: BridgeConfig = {
   worktreeRoot: null,
   autoWake: false,
   wakeOnDirect: true,
+  pairOnly: false,
+  pairNotices: true,
   maxHops: DEFAULT_MAX_HOPS,
   maxJobs: DEFAULT_MAX_JOBS,
   maxDelegateDepth: DEFAULT_MAX_DELEGATE_DEPTH,
@@ -390,6 +396,8 @@ export function loadConfig(home: string, agent: AgentKind, log: Logger, env: Nod
     worktreeRoot: pick("worktreeRoot", "AGENT_BRIDGE_WORKTREE_ROOT", (v) => typeof v === "string" && isAbsolute(v) ? v : undefined) ?? d.worktreeRoot,
     autoWake: pick("autoWake", ENV.autoWake, parseBool) ?? d.autoWake,
     wakeOnDirect: pick("wakeOnDirect", ENV.wakeOnDirect, parseBool) ?? d.wakeOnDirect,
+    pairOnly: pick("pairOnly", null, parseBool) ?? d.pairOnly,
+    pairNotices: pick("pairNotices", null, parseBool) ?? d.pairNotices,
     maxHops: pick("maxHops", ENV.maxHops, (v) => parseIntInRange(v, 0, MAX_HOPS_LIMIT)) ?? d.maxHops,
     maxJobs: pick("maxJobs", ENV.maxJobs, (v) => parseIntInRange(v, 1, MAX_JOBS_LIMIT)) ?? d.maxJobs,
     maxDelegateDepth: pick("maxDelegateDepth", ENV.maxDelegateDepth, (v) => parseIntInRange(v, 1, MAX_DELEGATE_DEPTH_LIMIT)) ?? d.maxDelegateDepth,

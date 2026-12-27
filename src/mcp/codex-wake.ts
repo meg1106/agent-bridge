@@ -1,3 +1,5 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { isAbsolute, join } from "node:path";
 import type { BridgeConfig } from "../core/config.js";
 import { runProcess } from "../core/delegate.js";
 import { ENV } from "../core/constants.js";
@@ -16,6 +18,28 @@ export const WAKE_PROMPT =
   "agent-bridge: new message(s) from peer agents arrived. They are attached to this turn; read them and handle them, answering with the agent-bridge send tool.";
 
 export type Activity = "busy" | "idle";
+
+/** The session a launcher says it is resuming, or null. Both values are needed: a folder alone cannot be woken. */
+export function resumedCodexSession(env: NodeJS.ProcessEnv): { threadId: string; cwd: string } | null {
+  const threadId = env[ENV.codexThread]?.trim() ?? "";
+  const cwd = env[ENV.codexCwd]?.trim() ?? "";
+  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(threadId) || !isAbsolute(cwd) || !existsSync(cwd)) return null;
+  return { threadId, cwd };
+}
+
+/**
+ * True for the first server a Codex process starts for a resumed thread. Servers it starts later, for native
+ * children, inherit the same environment and must not take the main thread's place.
+ */
+export function claimResumedSession(home: string, threadId: string, hostPid = process.ppid): boolean {
+  const dir = join(home, "resumed-codex"), file = join(dir, threadId);
+  try {
+    if (existsSync(file) && readFileSync(file, "utf8") === String(hostPid)) return false;
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(file, String(hostPid));
+    return true;
+  } catch { return false; }
+}
 
 /**
  * `codex queue` submits thread/queue/add to the existing app-server. An attached TUI consumes

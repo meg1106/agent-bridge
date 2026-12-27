@@ -6,13 +6,13 @@ import {
 import {
   HISTORY_TICK_MS,
   HistoryIndex
-} from "./chunks/chunk-RGQJYUNF.mjs";
-import "./chunks/chunk-JKQXDY5L.mjs";
+} from "./chunks/chunk-QKDHVX6A.mjs";
+import "./chunks/chunk-VS2WL4FJ.mjs";
 import {
   ConversationIngestor,
   ownsProjectMirrors,
   projectDatabasePath
-} from "./chunks/chunk-FNTMDJGQ.mjs";
+} from "./chunks/chunk-ZBWHYRAV.mjs";
 import "./chunks/chunk-TGAPMDEH.mjs";
 import {
   HISTORY_IO_BYTES_PER_SECOND,
@@ -22,21 +22,21 @@ import {
   migrateHistoryStore,
   openHistoryStore,
   readHistoryMigrationProgress
-} from "./chunks/chunk-MJJQ4K6S.mjs";
-import "./chunks/chunk-5FCIVQOB.mjs";
+} from "./chunks/chunk-EEL6JPLH.mjs";
+import "./chunks/chunk-LZAFCLG7.mjs";
 import "./chunks/chunk-IQVHHIXS.mjs";
 import {
   reconcileAskCompletions
-} from "./chunks/chunk-SKHIGNLE.mjs";
+} from "./chunks/chunk-YW3ZEE55.mjs";
 import {
   loadConfig
-} from "./chunks/chunk-VAAHNP24.mjs";
-import "./chunks/chunk-JR5WUYK2.mjs";
+} from "./chunks/chunk-SM4ELKAA.mjs";
+import "./chunks/chunk-7BVAJXUR.mjs";
 import "./chunks/chunk-ASTYETXU.mjs";
-import "./chunks/chunk-XOWKRTDA.mjs";
+import "./chunks/chunk-O44WWWUM.mjs";
 import {
   readHistoryJson
-} from "./chunks/chunk-SYQVZHDB.mjs";
+} from "./chunks/chunk-PNI6LGYA.mjs";
 import {
   transcriptPaths
 } from "./chunks/chunk-UEE6Z4PJ.mjs";
@@ -48,14 +48,14 @@ import {
   isRecord,
   nullLogger,
   writeJsonStore
-} from "./chunks/chunk-MPE4JJY6.mjs";
+} from "./chunks/chunk-7M73KKCP.mjs";
 import {
   fileSignature
 } from "./chunks/chunk-7NCHHXYD.mjs";
-import "./chunks/chunk-4RLE2X5P.mjs";
+import "./chunks/chunk-QQXZWZSC.mjs";
 import {
   CONFIG_FILE_NAME
-} from "./chunks/chunk-S4LREWMY.mjs";
+} from "./chunks/chunk-NE7ZXSQ2.mjs";
 import "./chunks/chunk-AAH2UEC3.mjs";
 import "./chunks/chunk-6RNADTH4.mjs";
 

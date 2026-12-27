@@ -31053,7 +31053,7 @@ var StdioClientTransport = class {
 import { homedir } from "node:os";
 import { join } from "node:path";
 var APP_NAME = "agent-bridge";
-var APP_VERSION = "0.33.1";
+var APP_VERSION = "0.33.2-fork.1";
 var ENV = {
   internal: "AGENT_BRIDGE_INTERNAL",
   home: "AGENT_BRIDGE_HOME",
@@ -31072,6 +31072,9 @@ var ENV = {
   delivery: "AGENT_BRIDGE_DELIVERY",
   claudeBin: "AGENT_BRIDGE_CLAUDE_BIN",
   codexBin: "AGENT_BRIDGE_CODEX_BIN",
+  /** Set by a launcher that runs `codex resume <id>`: the thread id and project folder Codex reports only on its first turn. */
+  codexThread: "AGENT_BRIDGE_CODEX_THREAD",
+  codexCwd: "AGENT_BRIDGE_CODEX_CWD",
   opencodeBin: "AGENT_BRIDGE_OPENCODE_BIN",
   museBin: "AGENT_BRIDGE_MUSE_BIN",
   dashboard: "AGENT_BRIDGE_DASHBOARD",

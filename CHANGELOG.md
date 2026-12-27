@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.33.2-fork.1
+
+Built on 0.33.1 by [meg1106](https://github.com/meg1106/agent-bridge); not the upstream 0.33.2.
+
+- **Works with Orca on Windows.** The two panes of an Orca tab are one Claude/Codex pair, and both reconnect when Orca restores the tab (`contrib/orca-windows`).
+- **`pairOnly` and `pairNotices`.** A session reaches only its own other half, and Claude is told when its Codex connects or disconnects.
+- **A resumed Codex joins at once,** before its first turn.
+- **Versions may carry a `-fork.n` suffix.** Ordering follows Semantic Versioning: 0.33.1 < 0.33.2-fork.1 < 0.33.2-fork.2 < 0.33.2.
+
 ## 0.33.1
 
 - **The dashboard polls more cheaply (AB-505).**

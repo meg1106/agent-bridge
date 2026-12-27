@@ -7,13 +7,10 @@ import { resolvePipePath } from "../core/paths.js";
 import { nullLogger } from "../core/logger.js";
 import { loadOrCreateToken } from "../core/token.js";
 import { assertUnlinked, atomicPluginWrite, liveRuntimeSessions, publishPlugin, selectRuntime, validatePluginPublication, type PluginClient } from "../core/plugin-runtime.js";
+import { compareReleases, isRelease } from "../core/version.js";
 import { claudeMarketplace, syncMarketplace } from "./marketplace-sync.js";
 
-export function compareReleases(a: string, b: string): number {
-  const left = a.split(".").map(Number), right = b.split(".").map(Number);
-  for (let i = 0; i < 3; i++) { const difference = left[i]! - right[i]!; if (difference) return difference; }
-  return 0;
-}
+export { compareReleases };
 
 /** Install directly into Codex's documented cache, avoiding its destructive reinstall/pruning commands. */
 export function updateCodex(source: string, home = process.env.CODEX_HOME || join(homedir(), ".codex"), version = APP_VERSION): string {
@@ -21,7 +18,7 @@ export function updateCodex(source: string, home = process.env.CODEX_HOME || joi
   assertUnlinked(base);
   for (const entry of existsSync(base) ? readdirSync(base, { withFileTypes: true }) : []) {
     if (!entry.isDirectory()) continue;
-    if (entry.name === "local" || !/^\d+\.\d+\.\d+$/.test(entry.name)) throw new Error(`Codex cache uses an unsupported version selector (${entry.name}); preserved unchanged.`);
+    if (entry.name === "local" || !isRelease(entry.name)) throw new Error(`Codex cache uses an unsupported version selector (${entry.name}); preserved unchanged.`);
     if (compareReleases(entry.name, version) > 0) throw new Error(`Codex already has a newer version (${entry.name}); preserved unchanged.`);
   }
   const configPath = join(home, "config.toml"); assertUnlinked(configPath);
@@ -100,7 +97,7 @@ export function updateClaude(source: string, home = process.env.CLAUDE_CONFIG_DI
   const installed = JSON.parse(readFileSync(metadata, "utf8"));
   const entries = installed?.plugins?.["agent-bridge@agent-bridge"];
   if (installed.version !== 2 || !Array.isArray(entries) || entries.length === 0 || entries.some((e: any) => !e || typeof e.installPath !== "string" || typeof e.scope !== "string")) throw new Error("Unsupported or missing installed plugin metadata; preserved unchanged. Install the plugin first.");
-  if (entries.some((entry: any) => typeof entry.version === "string" && /^\d+\.\d+\.\d+$/.test(entry.version) && compareReleases(entry.version, version) > 0)) throw new Error("Claude already has a newer version; preserved unchanged");
+  if (entries.some((entry: any) => isRelease(entry.version) && compareReleases(entry.version, version) > 0)) throw new Error("Claude already has a newer version; preserved unchanged");
   validatePluginPublication(source, join(home, "plugins", "cache", "agent-bridge", "agent-bridge"), version);
   syncMarketplace(claudeMarketplace(home), "claude", version);
   const root = publishPlugin(source, join(home, "plugins", "cache", "agent-bridge", "agent-bridge"), version);

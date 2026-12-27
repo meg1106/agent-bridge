@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { APP_VERSION, PROTOCOL_VERSION } from "../core/constants.js";
 import type { DoctorFinding } from "../core/doctor.js";
 import { assertUnlinked, liveRuntimeSessions, type PluginClient } from "../core/plugin-runtime.js";
+import { compareReleases, isRelease } from "../core/version.js";
 import { claudeMarketplace } from "./marketplace-sync.js";
 
 export interface PluginDoctorPaths { claude: string; codex: string; opencode: string; antigravity: string; bridge: string; muse?: string }
@@ -30,7 +31,7 @@ export function inspectPluginVersions(paths: PluginDoctorPaths, processes: Serve
   const descriptor = (client: PluginClient) => client === "claude" ? ".claude-plugin/plugin.json" : client === "codex" ? ".codex-plugin/plugin.json" : "package.json";
   const cache = (client: PluginClient, root: string, target = expected) => {
     const directory = root.split(/[\\/]/).at(-1);
-    if (directory && /^\d+\.\d+\.\d+$/.test(directory)) add(client, root, "cache directory", directory, target);
+    if (directory && isRelease(directory)) add(client, root, "cache directory", directory, target);
     const path = join(root, descriptor(client));
     add(client, path, "cache manifest", existsSync(path) ? json(path).version : null, target);
     for (const file of ["server.mjs", "worker.mjs"]) if (!existsSync(join(root, "dist", file))) add(client, join(root, "dist", file), "cache executable", null, target);
@@ -41,7 +42,7 @@ export function inspectPluginVersions(paths: PluginDoctorPaths, processes: Serve
     const active = json(path);
     add(client, path, "runtime selector", active.version);
     if (active.schemaVersion !== 1 || active.protocol !== PROTOCOL_VERSION) add(client, path, "runtime compatibility", "unsupported");
-    if (typeof active.version === "string" && /^\d+\.\d+\.\d+$/.test(active.version)) cache(client, join(dirname(path), active.version), active.version);
+    if (isRelease(active.version)) cache(client, join(dirname(path), active.version), active.version);
   };
   const marketplace = (client: "claude" | "codex", root: string) => {
     const path = join(root, client === "claude" ? ".claude-plugin/marketplace.json" : ".agents/plugins/marketplace.json");
@@ -76,7 +77,7 @@ export function inspectPluginVersions(paths: PluginDoctorPaths, processes: Serve
         } else if (existsSync(base)) add(client, record, "installed marketplace selector", null, "local");
         if (existsSync(base)) {
           assertUnlinked(base);
-          const names = readdirSync(base).filter((n) => /^\d+\.\d+\.\d+$/.test(n)).sort((a,b) => { const x=a.split('.').map(Number),y=b.split('.').map(Number); return x[0]!-y[0]! || x[1]!-y[1]! || x[2]!-y[2]!; });
+          const names = readdirSync(base).filter(isRelease).sort(compareReleases);
           const selected = names.at(-1); add(client, base, "native cache selector", selected);
           if (selected) cache(client, join(base, selected), selected);
           if (readdirSync(base).includes("local")) add(client, base, "native cache selector", "local (takes precedence)");
@@ -120,7 +121,7 @@ export function inspectPluginVersions(paths: PluginDoctorPaths, processes: Serve
     const client = /--agent=(claude|codex|opencode|antigravity|muse)\b/.exec(normalized)?.[1] as PluginClient | undefined;
     if (!client || !/\/(?:server|worker)\.mjs(?:"|\s|$)/.test(normalized) || !normalized.includes("agent-bridge")) continue;
     const session = recorded.get(proc.pid);
-    const version = session?.version ?? /(?:cache\/agent-bridge\/agent-bridge|plugin-versions\/(?:claude|codex|opencode|antigravity|muse))\/(\d+\.\d+\.\d+)\//.exec(normalized)?.[1];
+    const version = session?.version ?? /(?:cache\/agent-bridge\/agent-bridge|plugin-versions\/(?:claude|codex|opencode|antigravity|muse))\/(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\//.exec(normalized)?.[1];
     reportProcess(proc.pid, client, version, session?.worker ?? proc.command); recorded.delete(proc.pid);
   }
   for (const [pid, session] of recorded) reportProcess(pid, session.client, session.version, session.worker);

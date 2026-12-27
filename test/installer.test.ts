@@ -10,13 +10,13 @@ import { APP_VERSION } from "../src/core/constants.js";
 describe("installer plans", () => {
   it("only runs the official plugin commands", () => {
     expect(planFor("claude", "install").map(describeStep)).toEqual([
-      "claude plugin marketplace add rennerdo30/agent-bridge",
+      "claude plugin marketplace add meg1106/agent-bridge",
       "claude plugin marketplace update agent-bridge",
       "claude plugin install agent-bridge@agent-bridge",
       "publish immutable claude plugin version (keep all old versions)",
     ]);
     expect(planFor("codex", "install").map(describeStep)).toEqual([
-      "codex plugin marketplace add rennerdo30/agent-bridge",
+      "codex plugin marketplace add meg1106/agent-bridge",
       "codex plugin marketplace upgrade agent-bridge",
       "codex plugin add agent-bridge@agent-bridge",
       "publish immutable codex plugin version (keep all old versions)",

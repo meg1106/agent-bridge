@@ -262,7 +262,7 @@ describe("missing packaged plugin guidance", () => {
     const install = vi.spyOn(antigravity, "installAntigravity");
     const lines: string[] = [];
     expect(await runInstaller({ action: "install", tools: ["antigravity"], yes: true, out: line => lines.push(line) })).toBe(1);
-    expect(lines.join("\n")).toContain("npx -y github:rennerdo30/agent-bridge install antigravity --yes");
+    expect(lines.join("\n")).toContain("npx -y github:meg1106/agent-bridge install antigravity --yes");
     expect(install).not.toHaveBeenCalled();
   });
 
@@ -275,7 +275,7 @@ describe("missing packaged plugin guidance", () => {
     const activate = vi.spyOn(liveUpdate, "activatePluginRuntime");
     const lines: string[] = [];
     expect(await runInstaller({ action: "update", tools: [tool], yes: true, out: line => lines.push(line) })).toBe(1);
-    expect(lines.join("\n")).toContain(`npx -y github:rennerdo30/agent-bridge install ${tool} --yes`);
+    expect(lines.join("\n")).toContain(`npx -y github:meg1106/agent-bridge install ${tool} --yes`);
     expect(update).not.toHaveBeenCalled();
     expect(activate).not.toHaveBeenCalled();
   });

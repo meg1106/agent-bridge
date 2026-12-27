@@ -5,6 +5,7 @@ import { appendFile } from "node:fs/promises";
 import { basename, join, relative, sep } from "node:path";
 import { setImmediate as yieldTurn, setTimeout as delay } from "node:timers/promises";
 import { APP_VERSION, REQUEST_TIMEOUT_MS } from "./constants.js";
+import { compareVersions } from "./version.js";
 import { fileSignature, fileTimeMs, readJsonSnapshot } from "./file-cache.js";
 import { isRecord } from "./json-store.js";
 import { closeMetadataDb, metadataDb, metadataDbOpen, metadataReaderRetained, physicalMetadataPath } from "./metadata-db.js";
@@ -125,13 +126,7 @@ export function invalidateJobRunIndex(home: string): void {
 }
 function olderWriter(writer: unknown): boolean {
   if (typeof writer !== "string") return true;
-  const a = writer.split(".").map(Number), b = APP_VERSION.split(".").map(Number);
-  for (let i = 0; i < Math.max(a.length, b.length); i++) {
-    const x = a[i] ?? 0, y = b[i] ?? 0;
-    if (!Number.isFinite(x)) return true;
-    if (x !== y) return x < y;
-  }
-  return false;
+  return (compareVersions(writer, APP_VERSION) ?? -1) < 0;
 }
 /** Broker startup owns the zero-wait SQLite policy for this home. After an upgrade it invalidates
  * once (older processes may have written runs without index rows), then starts the eager backfill. */

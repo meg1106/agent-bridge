@@ -1,9 +1,10 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { compareVersions } from "./version.js";
 
 /** Product identity. */
 export const APP_NAME = "agent-bridge";
-export const APP_VERSION = "0.33.1";
+export const APP_VERSION = "0.33.2-fork.1";
 
 /** Wire protocol version; bump on incompatible changes to the broker protocol. */
 export const PROTOCOL_VERSION = 2;
@@ -81,13 +82,10 @@ export const LATE_RELAUNCH_BACKOFF_MAX_MS = 5 * 60_000;
 /** A daemon with no connected client exits after this long (override: AGENT_BRIDGE_DAEMON_IDLE_EXIT_MS). */
 export const DAEMON_IDLE_EXIT_MS = 10 * 60_000;
 
-/** True only when `version` is a strictly newer x.y.z release than `than`; anything unparsable is not newer. */
+/** True only when `version` is a strictly newer x.y.z(-fork.n) release than `than`; anything unparsable is not newer. */
 export function isNewerRelease(version: unknown, than: string): boolean {
-  const parse = (value: unknown) => typeof value === "string" ? /^(\d{1,9})\.(\d{1,9})\.(\d{1,9})(?:$|[-+])/.exec(value)?.slice(1, 4).map(Number) : undefined;
-  const a = parse(version), b = parse(than);
-  if (!a || !b) return false;
-  for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i]! > b[i]!;
-  return false;
+  const release = /^\d{1,9}\.\d{1,9}\.\d{1,9}(?:$|[-+])/;
+  return typeof version === "string" && release.test(version) && release.test(than) && compareVersions(version, than) === 1;
 }
 
 /** Largest single protocol frame accepted, to bound memory use. */

@@ -2,6 +2,7 @@ import { randomUUID, createHash } from "node:crypto";
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { APP_VERSION, PROTOCOL_VERSION } from "./constants.js";
+import { compareReleases, isRelease } from "./version.js";
 import { recordedOwnerAlive } from "./process-identity.js";
 
 export type PluginClient = "claude" | "codex" | "opencode" | "antigravity" | "muse";
@@ -49,7 +50,7 @@ export function validatePluginPublication(source: string, base: string, version:
 }
 
 export function releaseVersion(version: string): void {
-  if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(`Expected a patch release version, got ${version}`);
+  if (!isRelease(version)) throw new Error(`Expected a release version, got ${version}`);
 }
 
 // A virus scanner can hold a freshly written stage for several seconds: about 11 s of linear backoff in total.
@@ -141,11 +142,7 @@ export function selectRuntime(home: string, client: PluginClient, source: string
     const old = JSON.parse(readFileSync(path, "utf8"));
     if (old.schemaVersion !== RUNTIME_SCHEMA) throw new Error("Unknown runtime selector format; preserved unchanged");
     releaseVersion(old.version);
-    const a = old.version.split(".").map(Number), b = version.split(".").map(Number);
-    for (let i = 0; i < 3; i++) {
-      if (a[i]! > b[i]!) throw new Error("A newer plugin runtime is already selected; preserved unchanged");
-      if (a[i]! < b[i]!) break;
-    }
+    if (compareReleases(old.version, version) > 0) throw new Error("A newer plugin runtime is already selected; preserved unchanged");
   }
   const root = publishPlugin(source, base, version, options);
   atomicPluginWrite(path, JSON.stringify({ schemaVersion: RUNTIME_SCHEMA, version, protocol: PROTOCOL_VERSION }, null, 2) + "\n");

@@ -1,8 +1,14 @@
 {
   "base": "0fed680017e823197b1fb3344598632f5cd219ed",
   "uiSha256": "876fbc073c419e55a05c806b75c4993d254510c444cbd81d70098efbd22fb98c",
-  "pageSha256": "a638ef81fb3b9cf64970643c929789898d2bc55b91b2499ca0605f0111f21b70",
+  "pageSha256": "1bc5d5b9f74136eacd6309bee1142e0048c2bdc6f9782af92833fb75c2a0fac3",
   "updates": {
+    "fork-release-versions": {
+      "base": "0a934732",
+      "previousPageSha256": "a638ef81fb3b9cf64970643c929789898d2bc55b91b2499ca0605f0111f21b70",
+      "reason": "cmpVersion orders x.y.z-fork.n by SemVer, so a fork build is not shown as equal to the release it precedes. One function in the page script.",
+      "commit": "same commit as this pin"
+    },
     "AB-487-t3-child-nesting": {
       "base": "42be48ee",
       "previousPageSha256": "b052e1b7c58699910346a7a400bd9bd51bbac399d9ac9e0f162f7a77ad145192",

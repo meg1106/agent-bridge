@@ -1878,7 +1878,7 @@ function setSidebar(show) {
 }
 
 /** "0.12.0" vs "0.11.3": negative when a is older. */
-const cmpVersion = (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
+const cmpVersion = (a, b) => { const cut = (v) => { const i = String(v).indexOf("-"); return i < 0 ? [String(v), ""] : [String(v).slice(0, i), String(v).slice(i + 1)]; }; const [x, p] = cut(a), [y, q] = cut(b), m = x.split(".").map(Number), n = y.split(".").map(Number); for (let i = 0; i < 3; i++) { const d = (m[i] || 0) - (n[i] || 0); if (d) return d; } return p === q ? 0 : !p ? 1 : !q ? -1 : p.localeCompare(q, "en", { numeric: true }); };
 /** The newest agent-bridge version on the bridge (the dashboard's host may itself be an older session). */
 const newestVersion = () => [state.version, ...state.peers.map((p) => p.version)].filter(Boolean).reduce((m, v) => (cmpVersion(v, m) > 0 ? v : m), "0.0.0");
 const versionChip = (p) => p.version && cmpVersion(p.version, newestVersion()) < 0 ? '<span class="chip old">v' + esc(p.version) + " · outdated</span>" : "";
